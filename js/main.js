@@ -39,6 +39,7 @@ class HomeworkCheckSystem {
 
         // Student management
         document.getElementById('add-student-btn').addEventListener('click', () => this.showAddStudentForm());
+        document.getElementById('add-sample-students-btn').addEventListener('click', () => this.addSampleStudents());
         document.getElementById('cancel-student-btn').addEventListener('click', () => this.hideAddStudentForm());
         document.getElementById('student-form').addEventListener('submit', (e) => this.handleAddStudent(e));
         document.getElementById('go-to-students').addEventListener('click', () => this.showTab('students'));
@@ -115,7 +116,11 @@ class HomeworkCheckSystem {
             displayText = `${startMonth}월 ${startDay}일 - ${endMonth}월 ${endDay}일 (월-금)`;
         }
         
-        document.getElementById('week-display').textContent = displayText;
+        // 연도도 표시하도록 개선
+        const currentYear = startDate.getFullYear();
+        const displayTextWithYear = `${currentYear}년 ${displayText}`;
+        
+        document.getElementById('week-display').textContent = displayTextWithYear;
     }
 
     /**
@@ -146,7 +151,29 @@ class HomeworkCheckSystem {
                 id: 'a7-1-lets-speak-1',
                 name: 'A7-1 Let\'s Speak 1',
                 schedule: '월-금 15:10-16:00',
-                description: '기본 영어 회화 수업'
+                description: '기본 영어 회화 수업',
+                teacher: 'Erica T'
+            },
+            {
+                id: 'a7-2-lets-speak-2',
+                name: 'A7-2 Let\'s Speak 2',
+                schedule: '월-금 16:10-17:00',
+                description: '중급 영어 회화 수업',
+                teacher: 'Sarah Kim'
+            },
+            {
+                id: 'b8-1-grammar-basics',
+                name: 'B8-1 Grammar Basics',
+                schedule: '화-목 14:00-15:00',
+                description: '기초 문법 수업',
+                teacher: 'David Park'
+            },
+            {
+                id: 'c9-1-advanced-conversation',
+                name: 'C9-1 Advanced Conversation',
+                schedule: '월-수-금 17:00-18:00',
+                description: '고급 회화 수업',
+                teacher: 'Lisa Choi'
             }
         ];
 
@@ -158,6 +185,9 @@ class HomeworkCheckSystem {
         this.loadClassData();
         this.updateClassSelector();
         this.updateClassInfo();
+        
+        // 현재 반의 선생님으로 설정
+        this.currentTeacher = this.currentClass.teacher || 'Erica T';
     }
 
     /**
@@ -215,6 +245,16 @@ class HomeworkCheckSystem {
     }
 
     /**
+     * 선생님 선택기 업데이트
+     */
+    updateTeacherSelector() {
+        const teacherSelector = document.getElementById('teacher-name');
+        if (teacherSelector) {
+            teacherSelector.value = this.currentTeacher;
+        }
+    }
+
+    /**
      * 탭 표시
      */
     showTab(tabName) {
@@ -261,6 +301,42 @@ class HomeworkCheckSystem {
     hideAddStudentForm() {
         document.getElementById('add-student-form').classList.add('hidden');
         document.getElementById('student-form').reset();
+    }
+
+    /**
+     * 샘플 학생 추가
+     */
+    addSampleStudents() {
+        const sampleStudents = [
+            { name: '김민수', color: 'blue' },
+            { name: '이지은', color: 'green' },
+            { name: '박서준', color: 'purple' },
+            { name: '최유진', color: 'red' },
+            { name: '정다은', color: 'yellow' }
+        ];
+
+        let addedCount = 0;
+        sampleStudents.forEach(sample => {
+            // 중복 이름 체크
+            if (!this.students.some(student => student.name === sample.name)) {
+                const student = {
+                    id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                    name: sample.name,
+                    color: sample.color,
+                    createdAt: new Date().toISOString()
+                };
+                this.students.push(student);
+                addedCount++;
+            }
+        });
+
+        if (addedCount > 0) {
+            this.saveData();
+            this.renderStudents();
+            alert(`${addedCount}명의 샘플 학생이 추가되었습니다.`);
+        } else {
+            alert('샘플 학생이 이미 모두 존재합니다.');
+        }
     }
 
     /**
@@ -330,7 +406,7 @@ class HomeworkCheckSystem {
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex items-center">
                         <div class="w-8 h-8 bg-${student.color}-500 rounded-full flex items-center justify-center text-white font-bold text-sm mr-3">
-                            ${student.name.charAt(0)}
+                            ${student.name ? student.name.charAt(0) : '?'}
                         </div>
                         <h3 class="font-medium text-gray-800">${student.name}</h3>
                     </div>
@@ -367,6 +443,28 @@ class HomeworkCheckSystem {
         const completedCount = checks.filter(check => check.completed).length;
         const rate = weekDates.length > 0 ? Math.round((completedCount / weekDates.length) * 100) : 0;
         return rate;
+    }
+
+    /**
+     * 전체 완료율 계산
+     */
+    getOverallCompletionRate() {
+        if (this.students.length === 0) return 0;
+        
+        const weekDates = this.getWeekDates(this.currentWeekStart);
+        let totalCompletions = 0;
+        let totalPossible = this.students.length * weekDates.length;
+
+        this.students.forEach(student => {
+            weekDates.forEach(date => {
+                const check = this.getHomeworkCheck(student.id, date);
+                if (check && check.completed) {
+                    totalCompletions++;
+                }
+            });
+        });
+
+        return totalPossible > 0 ? Math.round((totalCompletions / totalPossible) * 100) : 0;
     }
 
     /**
@@ -409,7 +507,7 @@ class HomeworkCheckSystem {
                                 <td class="px-4 py-3">
                                     <div class="flex items-center">
                                         <div class="w-6 h-6 bg-${student.color}-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-2">
-                                            ${student.name.charAt(0)}
+                                            ${student.name ? student.name.charAt(0) : '?'}
                                         </div>
                                         <span class="font-medium">${student.name}</span>
                                     </div>
@@ -420,10 +518,10 @@ class HomeworkCheckSystem {
                                     return `
                                         <td class="px-4 py-3 text-center">
                                             <button onclick="homeworkSystem.toggleHomework('${student.id}', '${date}')"
-                                                    class="w-8 h-8 rounded-full border-2 transition-all ${
+                                                    class="homework-checkbox w-8 h-8 rounded-full border-2 transition-all ${
                                                         isCompleted 
-                                                            ? `bg-green-500 border-green-500 text-white` 
-                                                            : `border-gray-300 hover:border-green-400`
+                                                            ? `bg-${student.color}-500 border-${student.color}-500 text-white shadow-md` 
+                                                            : `border-gray-300 hover:border-${student.color}-400 hover:bg-${student.color}-50`
                                                     }">
                                                 ${isCompleted ? '<i class="fas fa-check text-xs"></i>' : ''}
                                             </button>
@@ -697,6 +795,7 @@ class HomeworkCheckSystem {
         const name = document.getElementById('new-class-name').value.trim();
         const schedule = document.getElementById('new-class-schedule').value.trim();
         const description = document.getElementById('new-class-description').value.trim();
+        const teacher = document.getElementById('new-class-teacher').value.trim();
 
         if (!name) {
             alert('반 이름을 입력해주세요.');
@@ -713,7 +812,8 @@ class HomeworkCheckSystem {
             id: name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''),
             name: name,
             schedule: schedule || '시간 미정',
-            description: description || ''
+            description: description || '',
+            teacher: teacher || 'Erica T'
         };
 
         this.classes.push(newClass);
@@ -732,8 +832,10 @@ class HomeworkCheckSystem {
         
         if (newClass) {
             this.currentClass = newClass;
+            this.currentTeacher = newClass.teacher || 'Erica T'; // 반의 선생님으로 설정
             this.loadClassData();
             this.updateClassInfo();
+            this.updateTeacherSelector();
             this.saveData();
             
             // 현재 탭 다시 렌더링
@@ -748,26 +850,56 @@ class HomeworkCheckSystem {
     renderClassesList() {
         const container = document.getElementById('classes-list');
         
-        container.innerHTML = this.classes.map(cls => `
-            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
-                <div>
-                    <h5 class="font-medium text-gray-900">${cls.name}</h5>
-                    <p class="text-sm text-gray-600">${cls.schedule}</p>
-                    ${cls.description ? `<p class="text-xs text-gray-500">${cls.description}</p>` : ''}
+        container.innerHTML = this.classes.map(cls => {
+            // 임시로 현재 클래스 데이터를 저장
+            const originalClass = this.currentClass;
+            const originalStudents = this.students;
+            const originalChecks = this.homeworkChecks;
+            
+            // 해당 클래스의 데이터 로드
+            this.currentClass = cls;
+            this.loadClassData();
+            
+            const studentCount = this.students.length;
+            const completionRate = this.getOverallCompletionRate();
+            
+            // 원래 데이터 복원
+            this.currentClass = originalClass;
+            this.students = originalStudents;
+            this.homeworkChecks = originalChecks;
+            
+            return `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-md border">
+                    <div class="flex-1">
+                        <h5 class="font-medium text-gray-900">${cls.name}</h5>
+                        <p class="text-sm text-gray-600">${cls.schedule}</p>
+                        ${cls.description ? `<p class="text-xs text-gray-500">${cls.description}</p>` : ''}
+                        <div class="flex items-center gap-4 mt-2">
+                            <span class="text-xs text-gray-500">
+                                <i class="fas fa-users mr-1"></i>학생 ${studentCount}명
+                            </span>
+                            <span class="text-xs text-gray-500">
+                                <i class="fas fa-chart-line mr-1"></i>완료율 ${completionRate}%
+                            </span>
+                            <span class="text-xs text-gray-500">
+                                <i class="fas fa-chalkboard-teacher mr-1"></i>${cls.teacher || 'Erica T'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        ${cls.id === this.currentClass.id ? 
+                            '<span class="px-3 py-1 text-xs bg-blue-100 text-blue-800 rounded-full font-medium">현재 반</span>' : 
+                            `<button onclick="homeworkSystem.switchToClass('${cls.id}')" class="px-3 py-1 text-xs bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 transition-colors">선택</button>`
+                        }
+                        ${this.classes.length > 1 ? 
+                            `<button onclick="homeworkSystem.deleteClass('${cls.id}')" class="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50 transition-colors" title="반 삭제">
+                                <i class="fas fa-trash text-sm"></i>
+                            </button>` : ''
+                        }
+                    </div>
                 </div>
-                <div class="flex items-center space-x-2">
-                    ${cls.id === this.currentClass.id ? 
-                        '<span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">현재</span>' : 
-                        `<button onclick="homeworkSystem.switchToClass('${cls.id}')" class="px-2 py-1 text-xs bg-gray-200 text-gray-700 rounded hover:bg-gray-300">선택</button>`
-                    }
-                    ${this.classes.length > 1 ? 
-                        `<button onclick="homeworkSystem.deleteClass('${cls.id}')" class="text-red-500 hover:text-red-700">
-                            <i class="fas fa-trash text-sm"></i>
-                        </button>` : ''
-                    }
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
     /**
@@ -777,9 +909,11 @@ class HomeworkCheckSystem {
         const cls = this.classes.find(c => c.id === classId);
         if (cls) {
             this.currentClass = cls;
+            this.currentTeacher = cls.teacher || 'Erica T'; // 반의 선생님으로 설정
             this.loadClassData();
             this.updateClassInfo();
             this.updateClassSelector();
+            this.updateTeacherSelector();
             this.saveData();
             this.hideClassManagement();
             
