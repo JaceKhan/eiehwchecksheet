@@ -1,0 +1,303 @@
+/**
+ * A7-1 Let's Speak 1 - 숙제 체크 관리 시스템
+ * Custom CSS Styles
+ */
+
+/* Global Styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    line-height: 1.6;
+    color: #374151;
+}
+
+/* Tab Styles */
+.tab-button {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.tab-button:hover {
+    background-color: #f9fafb;
+}
+
+.tab-button.active {
+    background-color: #ffffff;
+}
+
+/* Student Card Styles */
+.student-card {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.student-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Color variations for student cards */
+.bg-blue-50 { background-color: #eff6ff; }
+.border-blue-200 { border-color: #bfdbfe; }
+.bg-blue-500 { background-color: #3b82f6; }
+
+.bg-green-50 { background-color: #f0fdf4; }
+.border-green-200 { border-color: #bbf7d0; }
+.bg-green-500 { background-color: #10b981; }
+
+.bg-purple-50 { background-color: #faf5ff; }
+.border-purple-200 { border-color: #e9d5ff; }
+.bg-purple-500 { background-color: #8b5cf6; }
+
+.bg-red-50 { background-color: #fef2f2; }
+.border-red-200 { border-color: #fecaca; }
+.bg-red-500 { background-color: #ef4444; }
+
+.bg-yellow-50 { background-color: #fffbeb; }
+.border-yellow-200 { border-color: #fde68a; }
+.bg-yellow-500 { background-color: #f59e0b; }
+
+.bg-pink-50 { background-color: #fdf2f8; }
+.border-pink-200 { border-color: #fbcfe8; }
+.bg-pink-500 { background-color: #ec4899; }
+
+.bg-indigo-50 { background-color: #eef2ff; }
+.border-indigo-200 { border-color: #c7d2fe; }
+.bg-indigo-500 { background-color: #6366f1; }
+
+.bg-gray-50 { background-color: #f9fafb; }
+.border-gray-200 { border-color: #e5e7eb; }
+.bg-gray-500 { background-color: #6b7280; }
+
+/* Homework Check Button Styles */
+.homework-check-btn {
+    transition: all 0.2s ease;
+}
+
+.homework-check-btn:hover {
+    transform: scale(1.1);
+}
+
+.homework-check-btn.completed {
+    background-color: #10b981;
+    border-color: #10b981;
+    color: white;
+}
+
+.homework-check-btn.incomplete {
+    background-color: transparent;
+    border-color: #d1d5db;
+    color: #6b7280;
+}
+
+.homework-check-btn.incomplete:hover {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+}
+
+/* Table Styles */
+table {
+    border-collapse: collapse;
+}
+
+table th,
+table td {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+table tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Chart Container */
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.chart-container canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Achievement Animation */
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+.achievement-bounce {
+    animation: bounce 2s infinite;
+}
+
+/* Loading Animation */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.fa-spinner.fa-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    backdrop-filter: blur(4px);
+}
+
+/* Form Styles */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: #3b82f6;
+    border-color: #3b82f6;
+}
+
+/* Button Hover Effects */
+button {
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .tab-button {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        font-size: 0.875rem;
+    }
+
+    .student-card {
+        margin-bottom: 1rem;
+    }
+
+    table {
+        font-size: 0.875rem;
+    }
+
+    table th,
+    table td {
+        padding: 0.5rem;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+}
+
+@media (max-width: 640px) {
+    header .flex {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    header .flex > div:first-child {
+        margin-bottom: 1rem;
+    }
+
+    .tab-button {
+        padding: 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .tab-button i {
+        display: none;
+    }
+
+    table {
+        font-size: 0.75rem;
+    }
+
+    .homework-check-btn {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Focus Styles for Accessibility */
+button:focus,
+input:focus,
+select:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .student-card {
+        border-width: 2px;
+    }
+    
+    button {
+        border-width: 2px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    header,
+    nav,
+    button {
+        display: none !important;
+    }
+    
+    .tab-content {
+        display: block !important;
+    }
+    
+    .chart-container {
+        display: none;
+    }
+    
+    table {
+        width: 100%;
+        font-size: 12px;
+    }
+    
+    .student-card {
+        border: 1px solid #000;
+        margin-bottom: 0.5rem;
+        break-inside: avoid;
+    }
+}
